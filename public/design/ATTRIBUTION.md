@@ -1,0 +1,1 @@
+Images and typography imported from the user-supplied Stitch design export. Original image hosts: lh3.googleusercontent.com. Image content is illustrative, not verified inventory. Google Fonts: Noto Serif, Plus Jakarta Sans and Material Symbols. Confirm commercial image rights before production launch.

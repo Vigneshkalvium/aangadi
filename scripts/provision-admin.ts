@@ -1,0 +1,10 @@
+import { initializeFirebase } from "./firebase-runtime";
+import { getAuth } from "firebase-admin/auth";
+const email = process.argv[2];
+if (!email) throw Error("Usage: npm run admin:grant -- admin@example.com");
+initializeFirebase();
+const auth = getAuth();
+const user = await auth.getUserByEmail(email);
+await auth.setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
+await auth.revokeRefreshTokens(user.uid);
+console.log("Admin access granted. Sign in again.");
