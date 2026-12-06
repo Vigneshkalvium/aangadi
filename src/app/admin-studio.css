@@ -1576,3 +1576,12 @@
   .variant-row { align-items: start; }
   .variant-row > .icon-button { margin-top: 24px; }
 }
+
+.studio-page-heading .studio-reset-demo {
+  background: transparent;
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.studio-page-heading .studio-reset-demo:hover {
+  background: var(--aqua);
+}

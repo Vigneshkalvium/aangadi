@@ -4,7 +4,12 @@ import Image from "next/image";
 import { storeDetails } from "@/lib/store-details";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-export function LoginForm({ ready }: { ready: boolean }) {
+export function LoginForm({ ready, demo }: {
+  ready: boolean;
+  demo?: { shop: string; name: string; logo: string; local: boolean };
+}) {
+  const home = demo ? "/" + demo.shop : "/";
+  const login = demo?.local ? `/api/angaadi/${demo.shop}/login` : "/api/auth/session";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -12,9 +17,9 @@ export function LoginForm({ ready }: { ready: boolean }) {
   return (
     <main id="main" className="studio-login">
       <section className="studio-login-story">
-        <Link href="/" className="studio-login-brand">
-          <Image src={storeDetails.logo} alt="SheFits Fashion logo" width={88} height={88} priority />
-          SheFits<span>FASHION · STORE STUDIO</span>
+        <Link href={home} className="studio-login-brand">
+          <Image src={demo?.logo ?? storeDetails.logo} alt={(demo?.name ?? "SheFits Fashion") + " logo"} width={88} height={88} priority />
+          {demo?.name ?? "SheFits"}<span>{demo ? "ANGAADI · STORE STUDIO" : "FASHION · STORE STUDIO"}</span>
         </Link>
         <div>
           <span className="studio-login-pill">
@@ -25,16 +30,15 @@ export function LoginForm({ ready }: { ready: boolean }) {
             <br />a thoughtful collection.
           </h2>
           <p>
-            A calm space to curate your products, create collections, and care
-            for your customers’ chudithar and nightwear favourites.
+            {demo ? "Manage your products, collections and stock from your shop’s Store Studio." : "A calm space to curate your products, create collections, and care for your customers’ chudithar and nightwear favourites."}
           </p>
           <div className="studio-login-features">
             <span>✓ Products & variant availability</span>
-            <span>✓ Chudithar & nighty collections</span>
+            <span>✓ {demo ? "Shop collections" : "Chudithar & nighty collections"}</span>
             <span>✓ Secure owner-only access</span>
           </div>
         </div>
-        <small>SheFits Fashion · Thoughtfully built by BasicBuilds</small>
+        <small>{demo?.name ?? "SheFits Fashion"} · Thoughtfully built by BasicBuilds</small>
       </section>
       <section className="studio-login-form-wrap">
         <form
@@ -45,12 +49,13 @@ export function LoginForm({ ready }: { ready: boolean }) {
             setError("");
             const data = new FormData(e.currentTarget);
             try {
-              const response = await fetch("/api/auth/session", {
+              const response = await fetch(login, {
                 method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: String(data.get("email")), password: String(data.get("password")) }),
               });
               if (!response.ok) throw Error((await response.json()).error);
-              router.replace("/admin");
+              if (!demo) router.replace("/admin");
+              if (demo && !demo.local) setError("If this screen stays open, your account does not have access to this shop.");
               router.refresh();
             } catch (e) {
               setError(e instanceof Error ? e.message : "Login failed");
@@ -59,8 +64,8 @@ export function LoginForm({ ready }: { ready: boolean }) {
             }
           }}
         >
-          <Link href="/" className="wordmark">
-            shefits<span>FASHION</span>
+          <Link href={home} className="wordmark">
+            {demo ? "angaadi" : "shefits"}<span>{demo ? "STORE STUDIO" : "FASHION"}</span>
           </Link>
           <p className="eyebrow">STORE ADMINISTRATION</p>
           <h1>Welcome back.</h1>
@@ -77,12 +82,12 @@ export function LoginForm({ ready }: { ready: boolean }) {
               </p>
             </div>
           )}
-          <label>
+          {!demo?.local && <label>
             Email
             <input name="email" type="email" required autoComplete="username" />
-          </label>
+          </label>}
           <label>
-            Password
+            {demo?.local ? "Local demo password" : "Password"}
             <input
               name="password"
               type={showPassword ? "text" : "password"}
@@ -108,7 +113,7 @@ export function LoginForm({ ready }: { ready: boolean }) {
             Access is restricted to authorized store administrators.
           </p>
         </form>
-        <Link href="/" className="studio-login-back">
+        <Link href={home} className="studio-login-back">
           ← Back to the boutique
         </Link>
       </section>

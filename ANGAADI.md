@@ -3,7 +3,9 @@
 Angaadi has six independent demo shops in one Next.js app. The demos use the
 existing SheFits storefront components and styles for the home, catalogue,
 product detail, shopping bag, and checkout. The shop slug supplies the
-catalogue, photos, and order options. The showcase is at
+catalogue, photos, and order options. Each shop admin also uses the SheFits
+Store Studio sign-in, navigation, and overview. Reset demo is available on
+the overview and settings pages. The showcase is at
 `/angaadi`. Set `ANGAADI_HOME=true` to serve it at the host root as well.
 
 | Shop | Storefront | Admin |

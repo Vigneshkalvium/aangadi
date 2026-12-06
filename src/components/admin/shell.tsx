@@ -15,13 +15,21 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Logout } from "./logout";
-const navigation = [
+const studioNavigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: ShoppingBag },
   { href: "/admin/categories", label: "Categories", icon: Layers3 },
   { href: "/admin/settings", label: "Store settings", icon: Settings },
 ];
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({ children, demo }: {
+  children: React.ReactNode;
+  demo?: { shop: string; name: string; industry: string; logo: string; local: boolean };
+}) {
+  const storefront = demo ? "/" + demo.shop : "/";
+  const admin = demo ? storefront + "/admin" : "/admin";
+  const name = demo?.name ?? "SheFits Fashion";
+  const initials = demo ? name.split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : "SF";
+  const navigation = studioNavigation.map(item => ({ ...item, href: item.href.replace("/admin", admin) }));
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const current =
@@ -29,15 +37,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="studio-shell">
       <aside className={"studio-sidebar " + (open ? "open" : "")}>
-        <Link href="/admin" className="studio-brand">
-          <Image src={storeDetails.logo} alt="SheFits Fashion logo" width={64} height={64} />
-          SheFits<span>STORE STUDIO</span>
+        <Link href={admin} className="studio-brand">
+          <Image src={demo?.logo ?? storeDetails.logo} alt={name + " logo"} width={64} height={64} />
+          {demo?.name ?? "SheFits"}<span>STORE STUDIO</span>
         </Link>
         <div className="studio-store-badge">
-          <span>SF</span>
+          <span>{initials}</span>
           <div>
-            <strong>SheFits Fashion</strong>
-            <small>Chudithars & Nighties</small>
+            <strong>{name}</strong>
+            <small>{demo?.industry ?? "Chudithars & Nighties"}</small>
           </div>
         </div>
         <p className="studio-nav-label">WORKSPACE</p>
@@ -59,14 +67,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <ShieldCheck size={22} />
           <h3>Your collection, in good hands.</h3>
           <p>
-            Keep your chudithars, nighties, sizes and stock ready for customers.
+            {demo ? "Keep your products, options and stock ready for customers." : "Keep your chudithars, nighties, sizes and stock ready for customers."}
           </p>
         </div>
         <div className="studio-sidebar-bottom">
-          <Link href="/" target="_blank" rel="noopener noreferrer">
+          <Link href={storefront} target="_blank" rel="noopener noreferrer">
             Visit storefront <ArrowUpRight size={15} />
           </Link>
-          <Logout />
+          <Logout demo={demo ? { shop: demo.shop, local: demo.local } : undefined} />
         </div>
       </aside>
       <div className="studio-workspace">
@@ -88,16 +96,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="studio-topbar-right">
             <span className="studio-mode">
               <i />
-              Supabase catalogue
+              {demo?.local ? "Local demo catalogue" : "Supabase catalogue"}
             </span>
-            <span className="studio-avatar">SF</span>
+            <span className="studio-avatar">{initials}</span>
           </div>
         </header>
         <main id="main" className="admin-main studio-main">
           {children}
         </main>
         <footer className="studio-bottom">
-          SheFits Fashion · Store Studio
+          {name} · Store Studio
           <a href="https://basicbuilds.in">Build by BasicBuilds</a>
         </footer>
       </div>
