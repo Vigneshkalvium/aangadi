@@ -34,6 +34,7 @@
     "src/**/*.tsx",
     "tests/*.test.ts",
     "scripts/supabase*.ts",
+    "scripts/angaadi-seed.ts",
     "scripts/import-firebase-backup.ts",
     "next.config.ts",
     ".next/types/**/*.ts",
