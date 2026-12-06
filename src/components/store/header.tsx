@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useDemoCart } from "@/components/angaadi/cart-provider";
 import { useCart } from "@/store/cart";
 const subscribe = () => () => {};
 export function Header({
@@ -18,13 +19,18 @@ export function Header({
   logo,
   whatsapp,
   announcement,
+  routes,
 }: {
   name: string;
   logo: string;
   whatsapp: string;
   announcement: string;
+  routes?: { home: string; shop: string; cart: string; admin: string; nav: [string, string][] };
 }) {
-  const items = useCart((s) => s.items);
+  const legacyItems = useCart((s) => s.items);
+  const demoCart = useDemoCart();
+  const items = demoCart?.items ?? (routes ? [] : legacyItems);
+  const home = routes?.home ?? "/";
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
@@ -36,10 +42,10 @@ export function Header({
     <header className="b-header">
       <div className="b-announcement">{announcement}</div>
       <div className="b-header-inner b-container">
-        <Link href="/" className="b-brand" aria-label={name + " home"}>
+        <Link href={home} className="b-brand" aria-label={name + " home"}>
           <Image
             src={logo}
-            alt="SheFits Fashion"
+            alt={name}
             width={56}
             height={56}
             priority
@@ -50,13 +56,13 @@ export function Header({
           aria-label="Main navigation"
           className={open ? "b-nav is-open" : "b-nav"}
         >
-          {[
+          {(routes?.nav ?? [
             ["Home", "/"],
             ["Chudithars", "/category/trending-churidars"],
             ["Nighties", "/category/cotton-nighties"],
             ["Shop All", "/shop"],
             ["Why SheFits", "/#why-shefits"],
-          ].map(([label, href]) => (
+          ]).map(([label, href]) => (
             <Link
               key={label}
               href={href}
@@ -68,7 +74,7 @@ export function Header({
           ))}
         </nav>
         <div className="b-header-actions">
-          <Link href="/shop" aria-label="Search products">
+          <Link href={routes?.shop ?? "/shop"} aria-label="Search products">
             <Search size={20} />
           </Link>
           {whatsapp ? (
@@ -82,19 +88,19 @@ export function Header({
               <span>+91 WhatsApp</span>
             </a>
           ) : (
-            <Link href="/#assistance" className="b-whatsapp-pill">
+            <Link href={home + "#assistance"} className="b-whatsapp-pill">
               <MessageSquare size={15} />
               <span>WhatsApp</span>
             </Link>
           )}
-          <Link href="/cart" className="b-bag" aria-label="Shopping cart">
+          <Link href={routes?.cart ?? "/cart"} className="b-bag" aria-label="Shopping cart">
             <ShoppingBag size={23} />
             <span>
               {mounted ? items.reduce((s, i) => s + i.quantity, 0) : 0}
             </span>
           </Link>
           <Link
-            href="/admin/login"
+            href={routes?.admin ?? "/admin/login"}
             className="b-account"
             aria-label="Store admin login"
           >

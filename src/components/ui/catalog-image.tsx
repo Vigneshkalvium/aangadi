@@ -1,6 +1,7 @@
 "use client";
 import NextImage, { type ImageProps } from "next/image";
 import { useState } from "react";
+import { isCatalogImage } from "@/lib/catalog-image-url";
 import { ShoppingBag } from "lucide-react";
 export function CatalogImage(props: ImageProps) {
   const [failed, setFailed] = useState<ImageProps["src"] | null>(null);
@@ -26,6 +27,8 @@ export function CatalogImage(props: ImageProps) {
   return (
     <NextImage
       {...props}
+      unoptimized={props.unoptimized ?? (typeof props.src === "string" &&
+        props.src.startsWith("https://") && !isCatalogImage(props.src))}
       onError={(event) => {
         setFailed(props.src);
         props.onError?.(event);

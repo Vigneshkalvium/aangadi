@@ -16,8 +16,19 @@ import {
 } from "lucide-react";
 import { money, type Product } from "@/lib/types";
 import { productColorBackground } from "@/lib/product-colors";
+import { useDemoCart } from "@/components/angaadi/cart-provider";
+import { DemoProductOptions } from "@/components/angaadi/product-options";
+import type { OrderLine, Product as DemoProduct } from "@/lib/angaadi/model";
+import { selectionError, shopToday, unitPrice, choiceStockError } from "@/lib/angaadi/order";
 import { useCart } from "@/store/cart";
-export function ProductDetail({ product: p }: { product: Product }) {
+export function ProductDetail({ product: p, demo, home = "" }: { product: Product; demo?: DemoProduct; home?: string }) {
+  const demoCart = useDemoCart();
+  const [selections, setSelections] = useState<OrderLine["selections"]>(() => Object.fromEntries(
+    demo?.options.flatMap(option => option.kind === "select" && option.choices.length === 1 && option.choices[0].stock !== 0
+      ? [[option.id, option.choices[0].value]] : []) ?? [],
+  ));
+  const [selectionMessage, setSelectionMessage] = useState("");
+  const price = demo ? unitPrice(demo, selections) : p.price;
   const colors = [...new Set(p.variants.map((v) => v.color))];
   const [color, setColor] = useState(colors[0]);
   const [size, setSize] = useState("");
@@ -69,8 +80,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
           <div>
             <strong>Comfort & Care, Personally</strong>
             <p>
-              Check sizing and exchange eligibility with the boutique before
-              ordering.
+              {demo ? "Check product and delivery details with the shop before ordering." : "Check sizing and exchange eligibility with the boutique before ordering."}
             </p>
           </div>
         </div>
@@ -86,7 +96,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
         </div>
         <h1>{p.name}</h1>
         <div className="b-detail-price">
-          <strong>{money(p.price)}</strong>
+          <strong>{money(price)}</strong>
           {p.originalPrice && <del>{money(p.originalPrice)}</del>}
           {p.originalPrice && p.originalPrice > p.price && (
             <span>
@@ -96,6 +106,11 @@ export function ProductDetail({ product: p }: { product: Product }) {
         </div>
         <p className="b-product-description">{p.description}</p>
         <div className="b-detail-selectors">
+          {demo ? <DemoProductOptions product={demo} selections={selections} choose={(id, value) => {
+            setSelections(current => ({ ...current, [id]: value }));
+            setAdded(false);
+            setSelectionMessage("");
+          }} /> : <>
           <p>
             Select Colour: <strong>{color}</strong>
             <small>{colors.length} Everyday Shades</small>
@@ -159,6 +174,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
               ? `● ${variant.stock} available in ${variant.size} — confirm final availability with the store`
               : "Select an available size to add this style to your bag."}
           </p>
+          </>}
         </div>
         <div className="b-quantity-row">
           <div>
@@ -171,18 +187,26 @@ export function ProductDetail({ product: p }: { product: Product }) {
             <span>{quantity}</span>
             <button
               aria-label="Increase quantity"
-              disabled={!variant || quantity >= Math.min(99, variant.stock)}
+              disabled={quantity >= Math.min(99, demo?.stock ?? variant?.stock ?? 0)}
               onClick={() => setQuantity(quantity + 1)}
             >
               <Plus size={14} />
             </button>
           </div>
-          <small>Item Code: SF-{p.id.slice(-8).toUpperCase()}</small>
+          <small>Item Code: {demo ? "A-" : "SF-"}{p.id.slice(-8).toUpperCase()}</small>
         </div>
         <button
           className="b-btn b-btn-red b-detail-add"
-          disabled={!variant?.stock}
+          disabled={demo ? !demo.stock : !variant?.stock}
           onClick={() => {
+            if (demo && demoCart) {
+              const line = { id: demo.id, quantity, selections, expectedUnitPrice: price };
+              const issue = selectionError(demo, selections, shopToday())
+                ?? choiceStockError(demo, selections, [...demoCart.lines, line]);
+              setSelectionMessage(issue ?? "");
+              if (!issue) setAdded(demoCart.add(line));
+              return;
+            }
             if (variant) {
               add(
                 {
@@ -203,19 +227,20 @@ export function ProductDetail({ product: p }: { product: Product }) {
         >
           {added ? <Check size={18} /> : <ShoppingBag size={18} />}{" "}
           {added ? "Added to Cart" : "Add to Cart"} •{" "}
-          {money(p.price * quantity)}
+          {money(price * quantity)}
         </button>
         <div role="status" className="b-added-status">
           {added && (
-            <Link href="/cart">Your selection is in your bag. View cart →</Link>
+            <Link href={home + "/cart"}>Your selection is in your bag. View cart →</Link>
           )}
         </div>
-        <Link href="/#assistance" className="b-detail-chat">
+        {demo && (selectionMessage || demoCart?.error) && <p className="error" role="alert">{selectionMessage || demoCart?.error}</p>}
+        <Link href={(home || "/") + "#assistance"} className="b-detail-chat">
           <span>
             <MessageSquare size={20} />
             <span>
-              Order / Ask Sizing on WhatsApp
-              <small>Connect with the boutique to discuss your fit.</small>
+              {demo ? "Ask About This Product on WhatsApp" : "Order / Ask Sizing on WhatsApp"}
+              <small>{demo ? "Ask about options and availability." : "Connect with the boutique to discuss your fit."}</small>
             </span>
           </span>
           <span>→</span>
@@ -238,7 +263,12 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </div>
         </div>
         <div className="b-product-accordions">
-          {[
+          {(demo ? [
+            ["Product Details & Features", demo.description],
+            ["Product Options", "Review the available choices above before adding the item to your cart."],
+            ["Availability", "Confirm final availability directly with the shop."],
+            ["Delivery & Packaging", "Delivery, pickup and packaging are confirmed by the shop."],
+          ] : [
             [
               "Product Details & Features",
               "Review the chudithar set contents or nighty details in the product description. Confirm fabric, garment length and measurements with the boutique before ordering.",
@@ -255,7 +285,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
               "Delivery & Discreet Packaging",
               "Delivery charges, coverage, packaging and exchange eligibility are confirmed personally by the store.",
             ],
-          ].map(([title, content], n) => (
+          ]).map(([title, content], n) => (
             <details key={title} open={n === 0}>
               <summary>
                 {title}

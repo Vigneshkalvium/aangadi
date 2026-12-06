@@ -17,12 +17,18 @@ export function Shop({
   products,
   categories,
   categoryId,
+  demo,
 }: {
   products: Product[];
   categories: Category[];
   categoryId?: string;
+  demo?: { home: string; industry: string };
 }) {
   const params = useSearchParams();
+  const home = demo?.home ?? "/";
+  const assistance = home + "#assistance";
+  const tags = demo ? [...new Set(products.map(product => product.material).filter((tag): tag is string => Boolean(tag)))].slice(0, 4)
+    : ["Cotton", "Printed", "Floral", "Embroidered"];
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(categoryId || "");
   const [size, setSize] = useState("");
@@ -83,7 +89,7 @@ export function Shop({
   return (
     <div className="b-container b-shop-page">
       <div className="b-breadcrumb">
-        <Link href="/">Home</Link> › <span>Shop All</span>
+        <Link href={home}>Home</Link> › <span>Shop All</span>
       </div>
       <div className="b-shop-heading">
         <div>
@@ -91,12 +97,12 @@ export function Shop({
           <h1>
             {categoryId
               ? categories.find((c) => c.id === categoryId)?.name
-              : audience === "women" ? "Comfort, made for you." : audience === "kids" ? "Find your everyday style." : "The everyday collection."}
+              : demo ? demo.industry + " collection." : audience === "women" ? "Comfort, made for you." : audience === "kids" ? "Find your everyday style." : "The everyday collection."}
           </h1>
-          <p>{filtered.length} thoughtfully chosen styles. Find the fit that feels like you.</p>
+          <p>{filtered.length} {demo ? "products to explore." : "thoughtfully chosen styles. Find the fit that feels like you."}</p>
         </div>
-        <Link className="b-concierge-pill" href="/#assistance">
-          <MessageSquare size={18} /> Need a little help finding your fit?{" "}
+        <Link className="b-concierge-pill" href={assistance}>
+          <MessageSquare size={18} /> {demo ? "Need help choosing a product?" : "Need a little help finding your fit?"}{" "}
           <strong>Let’s talk ↗</strong>
         </Link>
       </div>
@@ -105,7 +111,7 @@ export function Shop({
           <Search size={20} />
           <input
             aria-label="Search products"
-            placeholder="Search chudithar sets, cotton nighties, prints and colours…"
+            placeholder={demo ? "Search products in this collection…" : "Search chudithar sets, cotton nighties, prints and colours…"}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -115,11 +121,14 @@ export function Shop({
         </label>
         <div>
           <span>SUGGESTIONS:</span>
-          {["Chudithar", "Nighty", "Cotton", "Embroidered"].map((s) => (
+          {(demo ? categories.map(category => category.name).slice(0, 4) : ["Chudithar", "Nighty", "Cotton", "Embroidered"]).map((s) => (
             <button
               key={s}
               onClick={() => {
-                setSearch(s);
+                if (demo) {
+                  setCategory(categories.find(category => category.name === s)?.id ?? "");
+                  setSearch("");
+                } else setSearch(s);
                 setLimit(8);
               }}
             >
@@ -199,11 +208,11 @@ export function Shop({
             ))}
           </fieldset>
           <fieldset>
-            <legend>SIZE & FIT</legend>
+            <legend>{demo ? "PRODUCT OPTIONS" : "SIZE & FIT"}</legend>
             <div className="b-size-grid">
               {[
                 ...new Set(
-                  available.flatMap((p) => p.variants.map((v) => v.size)),
+                  available.flatMap((p) => p.variants.map((v) => v.size)).filter(Boolean),
                 ),
               ].map((s) => (
                 <button
@@ -244,8 +253,8 @@ export function Shop({
             ))}
           </fieldset>
           <fieldset>
-            <legend>FABRIC & FEEL</legend>
-            {["Cotton", "Printed", "Floral", "Embroidered"].map((m) => (
+            <legend>{demo ? "PRODUCT DETAILS" : "FABRIC & FEEL"}</legend>
+            {tags.map((m) => (
               <label className="b-radio" key={m}>
                 <span>
                   <input
@@ -311,7 +320,7 @@ export function Shop({
           {filtered.length ? (
             <div className="b-products-grid">
               {filtered.slice(0, limit).map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} href={demo ? demo.home + "/product/" + p.slug : undefined} />
               ))}
             </div>
           ) : (
@@ -328,11 +337,10 @@ export function Shop({
               <small>DIRECT BOUTIQUE CONCIERGE</small>
               <h3>Prefer Ordering Directly on WhatsApp?</h3>
               <p>
-                Find your favourites, then ask the store about your fit and
-                availability.
+                {demo ? "Ask the shop about options and availability." : "Find your favourites, then ask the store about your fit and availability."}
               </p>
             </div>
-            <Link href="/#assistance" className="b-btn b-btn-red">
+            <Link href={assistance} className="b-btn b-btn-red">
               Chat to Order Now <ArrowRight size={17} />
             </Link>
           </div>

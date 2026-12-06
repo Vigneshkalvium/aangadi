@@ -20,12 +20,15 @@ import {
   Wallet,
 } from "lucide-react";
 import { customerSchema } from "@/lib/validation";
+import { useDemoCart } from "@/components/angaadi/cart-provider";
 import { useCart, itemKey } from "@/store/cart";
 import { money } from "@/lib/types";
 const subscribe = () => () => {};
 type Customer = z.infer<typeof customerSchema>;
-export function Checkout() {
-  const { items, replace, remove } = useCart();
+export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; storeName?: string }) {
+  const legacy = useCart();
+  const demo = useDemoCart();
+  const { items, remove } = demo ?? legacy;
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
@@ -44,13 +47,25 @@ export function Checkout() {
     formState: { errors, isSubmitting },
   } = useForm<Customer>({
     resolver: zodResolver(customerSchema),
-    defaultValues: { notes: "" },
+    defaultValues: demo ? {
+      name: "Sample Customer", mobile: "9999999999", address: "12 Sample Street",
+      city: "Chennai", state: "Tamil Nadu", pin: "600001", notes: "",
+    } : { notes: "" },
   });
   async function submit(customer: Customer) {
     setError("");
     setPrepared(null);
     setCopied(false);
     try {
+      if (demo) {
+        const order = await demo.prepare();
+        const message = [order.message, "", "Delivery details", customer.name, customer.mobile,
+          customer.address, `${customer.city}, ${customer.state} ${customer.pin}`, customer.notes].filter(value => value !== undefined).join("\n").trimEnd();
+        const url = order.url ? new URL(order.url) : null;
+        if (url) url.searchParams.set("text", message);
+        setPrepared({ ...order, message, url: url?.href ?? null });
+        return;
+      }
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -58,7 +73,7 @@ export function Checkout() {
       });
       const d = await r.json();
       if (!r.ok) throw Error(d.error);
-      replace(d.items);
+      legacy.replace(d.items);
       if (d.changed) {
         setError(
           "Prices or selected variants changed. Please review the updated summary and submit again.",
@@ -113,7 +128,7 @@ export function Checkout() {
       ) : !items.length ? (
         <div className="b-empty">
           <h2>Your bag is empty.</h2>
-          <Link className="b-btn b-btn-red" href="/shop">
+          <Link className="b-btn b-btn-red" href={home + "/shop"}>
             Explore the Collection
           </Link>
         </div>
@@ -214,10 +229,10 @@ export function Checkout() {
             <div className="b-stylist-note">
               <Headphones size={25} />
               <div>
-                <h3>Need help choosing your chudithar or nighty size?</h3>
+                <h3>{demo ? "Need help with your order?" : "Need help choosing your chudithar or nighty size?"}</h3>
                 <p>Ask the boutique for product-specific guidance.</p>
               </div>
-              <Link href="/#assistance">▤ Ask Stylist</Link>
+              <Link href={(home || "/") + "#assistance"}>▤ Ask Stylist</Link>
             </div>
           </div>
           <div>
@@ -226,7 +241,7 @@ export function Checkout() {
                 <h2>
                   Order Summary <small>{items.length} items</small>
                 </h2>
-                <Link href="/cart">Edit Cart</Link>
+                <Link href={home + "/cart"}>Edit Cart</Link>
               </div>
               {items.map((i) => (
                 <div className="b-order-item" key={itemKey(i)}>
@@ -238,11 +253,11 @@ export function Checkout() {
                   <div className="b-order-item-content">
                     <h3>{i.name}</h3>
                     <p>
-                      <span>Size: {i.size}</span>
+                      {!demo && <span>Size: {i.size}</span>}
                       <span>{i.color}</span>Qty: {i.quantity}
                     </p>
                     <div className="b-order-item-bottom">
-                      <Link href="/cart">☷ Edit Selection</Link>
+                      <Link href={home + "/cart"}>☷ Edit Selection</Link>
                       <strong>{money(i.price * i.quantity)}</strong>
                     </div>
                   </div>
@@ -367,7 +382,7 @@ export function Checkout() {
             <div className="b-local-note">
               <Truck size={23} />
               <div>
-                <strong>SHEFITS PERSONAL ORDER ASSISTANCE</strong>
+                <strong>{storeName.toUpperCase()} PERSONAL ORDER ASSISTANCE</strong>
                 <p>
                   Availability and dispatch dates are confirmed by the store.
                 </p>

@@ -4,12 +4,12 @@ import { CatalogImage as Image } from "@/components/ui/catalog-image";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { money, type Product } from "@/lib/types";
-export function ProductCard({ product: p }: { product: Product }) {
+export function ProductCard({ product: p, href = "/product/" + p.slug }: { product: Product; href?: string }) {
   const [saved, setSaved] = useState(false);
   return (
     <article className="b-product-card">
       <div className="b-card-image-wrap">
-        <Link href={"/product/" + p.slug} className="b-card-image">
+        <Link href={href} className="b-card-image">
           {p.images[0] && (
             <Image
               src={p.cardImage || p.images[0]}
@@ -43,7 +43,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           <span>{p.categoryLabel || "EVERYDAY ESSENTIALS"}</span>
           <span>{p.material}</span>
         </div>
-        <Link href={"/product/" + p.slug}>
+        <Link href={href}>
           <h3>{p.name}</h3>
         </Link>
         <p className="b-card-price">
@@ -60,7 +60,7 @@ export function ProductCard({ product: p }: { product: Product }) {
             ))}
         </div>
         <Link
-          href={"/product/" + p.slug}
+          href={href}
           className="b-btn b-btn-red b-card-add"
         >
           <ShoppingBag size={14} />{" "}
