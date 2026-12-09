@@ -5,6 +5,7 @@
 @import "./boutique.css";
 @import "./admin-studio.css";
 @import "./customer-polish.css";
+@import "./angaadi.css";
 @layer legacy {
   :root {
     --teal: #005b63;

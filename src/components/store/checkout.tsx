@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { CatalogImage as Image } from "@/components/ui/catalog-image";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
@@ -41,6 +41,10 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
     demo?: boolean;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (prepared?.demo) previewHeading.current?.focus();
+  }, [prepared]);
   const {
     register,
     handleSubmit,
@@ -86,19 +90,20 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
       setError(e instanceof Error ? e.message : "Unable to prepare your order");
     }
   }
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const total = items.reduce((s, i) => s + i.price * i.quantity, 0);
   return (
-    <div className="b-container b-checkout-page">
+    <div className={`b-container b-checkout-page${demo ? " angaadi-checkout" : ""}`}>
       <div className="b-checkout-heading">
         <div>
-          <span className="b-kicker">▣ DISCREET DIRECT BOUTIQUE CHECKOUT</span>
-          <h1>Checkout & WhatsApp Dispatch</h1>
+          {!demo && <span className="b-kicker">▣ DISCREET DIRECT BOUTIQUE CHECKOUT</span>}
+          <h1>{demo ? "Checkout" : "Checkout & WhatsApp Dispatch"}</h1>
         </div>
-        <small>
+        {!demo && <small>
           <ShieldCheck size={17} /> Personal Boutique Assistance
-        </small>
+        </small>}
       </div>
-      <div className="b-checkout-steps">
+      {!demo && <div className="b-checkout-steps">
         <div className="b-step complete">
           <span>
             <Check size={18} />
@@ -122,7 +127,7 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
         <div className="b-step-line">
           <span />
         </div>
-      </div>
+      </div>}
       {!ready ? (
         <p>Loading your bag…</p>
       ) : !items.length ? (
@@ -141,10 +146,10 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
               onSubmit={handleSubmit(submit)}
               onChange={() => setPrepared(null)}
             >
-              <h2>Delivery Details</h2>
+              <h2>{demo ? "Delivery details" : "Delivery Details"}</h2>
               <p>
-                No advance online payment required. Your order will be confirmed
-                and processed personally via WhatsApp.
+                {demo ? "These details will appear in your WhatsApp message. Edit the sample details to try it out."
+                  : "No advance online payment required. Your order will be confirmed and processed personally via WhatsApp."}
               </p>
               <div className="b-delivery-fields">
                 {(
@@ -215,7 +220,7 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                   </label>
                 ))}
               </div>
-              <div className="b-packaging-note">
+              {!demo && <div className="b-packaging-note">
                 <Package size={28} />
                 <div>
                   <strong>Your order, handled personally</strong>
@@ -224,24 +229,24 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                     and any special requests.
                   </p>
                 </div>
-              </div>
+              </div>}
             </form>
-            <div className="b-stylist-note">
+            {!demo && <div className="b-stylist-note">
               <Headphones size={25} />
               <div>
-                <h3>{demo ? "Need help with your order?" : "Need help choosing your chudithar or nighty size?"}</h3>
+                <h3>Need help choosing your chudithar or nighty size?</h3>
                 <p>Ask the boutique for product-specific guidance.</p>
               </div>
               <Link href={(home || "/") + "#assistance"}>▤ Ask Stylist</Link>
-            </div>
+            </div>}
           </div>
           <div>
             <aside className="b-order-panel">
               <div className="b-order-heading">
                 <h2>
-                  Order Summary <small>{items.length} items</small>
+                  {demo ? "Order summary" : "Order Summary"} <small>{demo ? `${itemCount} ${itemCount === 1 ? "item" : "items"}` : `${items.length} items`}</small>
                 </h2>
-                <Link href={home + "/cart"}>Edit Cart</Link>
+                <Link href={home + "/cart"}>{demo ? "Edit bag" : "Edit Cart"}</Link>
               </div>
               {items.map((i) => (
                 <div className="b-order-item" key={itemKey(i)}>
@@ -254,10 +259,10 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                     <h3>{i.name}</h3>
                     <p>
                       {!demo && <span>Size: {i.size}</span>}
-                      <span>{i.color}</span>Qty: {i.quantity}
+                      {i.color && <span>{i.color}</span>}<span>Qty: {i.quantity}</span>
                     </p>
                     <div className="b-order-item-bottom">
-                      <Link href={home + "/cart"}>☷ Edit Selection</Link>
+                      {!demo && <Link href={home + "/cart"}>☷ Edit Selection</Link>}
                       <strong>{money(i.price * i.quantity)}</strong>
                     </div>
                   </div>
@@ -273,7 +278,10 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                   </button>
                 </div>
               ))}
-              <div className="b-order-totals">
+              {demo ? <div className="angaadi-order-total">
+                <div><strong>Items total</strong><strong>{money(total)}</strong></div>
+                <p>Delivery charges are confirmed separately by the shop.</p>
+              </div> : <div className="b-order-totals">
                 <div className="b-total-row">
                   <span>Items Subtotal ({items.length} items)</span>
                   <span>{money(total)}</span>
@@ -291,11 +299,11 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                   <strong>{money(total)}</strong>
                 </div>
                 <small>Delivery charges confirmed separately</small>
-              </div>
+              </div>}
               <p role="alert" className="error">
                 {error}
               </p>
-              <button
+              {(!demo || !prepared) && <button
                 className="b-btn b-btn-red b-order-submit"
                 type="submit"
                 form="delivery-form"
@@ -304,27 +312,26 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                 <MessageCircle size={23} />
                 {isSubmitting
                   ? "Preparing your message…"
-                  : "Place Order via WhatsApp"}
+                  : demo ? "Review WhatsApp message" : "Place Order via WhatsApp"}
                 <ArrowRight size={20} />
-              </button>
-              <div className="b-whatsapp-explanation">
+              </button>}
+              {!demo && <div className="b-whatsapp-explanation">
                 When you click this button, we prepare your item list and
                 delivery details as a ready-to-send message. Review it, open
                 WhatsApp, and tap <strong>Send</strong>. Your order is confirmed
                 only after the store replies.
-              </div>
+              </div>}
               {prepared && (
-                <div className="b-prepared" role="status">
-                  <h3>
-                    {prepared.demo && !prepared.url
-                      ? "Sample message ready"
-                      : "Your message is ready"}
+                <div className="b-prepared" role={demo ? undefined : "status"}>
+                  <h3 ref={previewHeading} tabIndex={demo ? -1 : undefined}>
+                    {demo ? "WhatsApp message preview" : "Your message is ready"}
                   </h3>
                   <p>
                     {prepared.demo && !prepared.url
-                      ? "Preview only: this sample order is not sent to any business. Configure the real store number before live ordering."
+                      ? "This sample message is ready to copy. A WhatsApp recipient hasn’t been set."
                       : "Open WhatsApp and tap Send to contact the store. Your cart remains saved."}
                   </p>
+                  {demo && <pre className="angaadi-order-message">{prepared.message}</pre>}
                   {prepared.url && (
                     <a
                       className="b-btn b-btn-teal"
@@ -332,7 +339,7 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Open WhatsApp & Review
+                      {demo ? "Continue to WhatsApp" : "Open WhatsApp & Review"}
                     </a>
                   )}
                   <button
@@ -352,7 +359,7 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                   </button>
                 </div>
               )}
-              <details className="b-order-preview" open={!!prepared}>
+              {!demo && <details className="b-order-preview" open={!!prepared}>
                 <summary>
                   ◉ Preview generated WhatsApp message
                   <ChevronDown size={14} />
@@ -361,8 +368,8 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                   {prepared?.message ||
                     "Complete your details and prepare your order to preview the message."}
                 </pre>
-              </details>
-              <div className="b-order-benefits">
+              </details>}
+              {!demo && <div className="b-order-benefits">
                 <span>
                   <LockKeyhole size={16} /> No online payment or card details
                   required upfront
@@ -377,7 +384,7 @@ export function Checkout({ home = "", storeName = "SheFits" }: { home?: string; 
                   <ShieldCheck size={16} /> Ask about fit and exchange
                   eligibility before ordering
                 </span>
-              </div>
+              </div>}
             </aside>
             <div className="b-local-note">
               <Truck size={23} />

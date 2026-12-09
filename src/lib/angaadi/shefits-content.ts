@@ -2,9 +2,14 @@ import type { Category, Product, Settings } from "@/lib/types";
 import type { Catalogue, ShopInfo } from "./model";
 
 export const logo = "/angaadi/icon.png";
+export const womensWearName = "Women’s Wear";
 export const shopUrl = (slug: string) => "/" + slug;
 export const categoryUrl = (home: string, category: string) => home + "/category/" + category;
 export const productUrl = (home: string, product: string) => home + "/product/" + product;
+
+export function demoShopBrand(shop: ShopInfo): ShopInfo {
+  return shop.slug === "womens-wear" ? { ...shop, name: womensWearName } : shop;
+}
 
 export function demoSettings(name: string, description: string): Settings {
   return { storeName: name, tagline: description, announcement: `${name} • Browse the Catalogue • Order via WhatsApp`,

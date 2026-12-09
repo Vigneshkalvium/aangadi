@@ -1,0 +1,283 @@
+@layer components {
+  .angaadi-directory {
+    --directory-primary: #23382b;
+    background: #f8f6f0;
+    color: #202c25;
+  }
+  .angaadi-directory .b-container { max-width: 1280px; }
+  .angaadi-directory-header { border-bottom: 1px solid #dcded2; }
+  .angaadi-directory-header > div {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .angaadi-directory-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--directory-primary);
+    font: 600 26px "Noto Serif", Georgia, serif;
+    letter-spacing: -.035em;
+  }
+  .angaadi-directory-brand img { border-radius: 50%; }
+  .angaadi-directory-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: #365343;
+    font-weight: 700;
+  }
+  .angaadi-directory-jump:hover { text-decoration: underline; }
+  .angaadi-directory-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(28px, 4vw, 56px) 0 clamp(22px, 3vw, 36px);
+  }
+  .angaadi-directory-intro h1 {
+    color: var(--directory-primary);
+    margin: 0;
+    max-width: 12ch;
+    font-size: clamp(38px, 6vw, 80px);
+    line-height: 1.01;
+    letter-spacing: -.055em;
+    text-wrap: balance;
+  }
+  .angaadi-directory-intro h1 span { color: #9c4f35; }
+  .angaadi-directory-intro p {
+    max-width: 34ch;
+    padding-bottom: 4px;
+    color: #435249;
+    font-size: clamp(14px, 1.5vw, 18px);
+    line-height: 1.6;
+  }
+  #demo-shops { scroll-margin-top: 16px; }
+  .angaadi-shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .angaadi-shop-card {
+    --card-color: var(--shop-accent, #23382b);
+    --card-background: var(--shop-surface, #e5e9df);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--card-color) 18%, var(--card-background));
+    border-radius: 14px;
+    background: var(--card-background);
+    color: var(--card-color);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .angaadi-shop-card:hover {
+    border-color: var(--card-color);
+    box-shadow: 0 5px 18px #20362a14;
+  }
+  .angaadi-shop-photo {
+    position: relative;
+    aspect-ratio: 1.75;
+    background: var(--card-background);
+    overflow: hidden;
+  }
+  .angaadi-shop-photo img { object-fit: cover; object-position: center 47%; }
+  .angaadi-shop-card-body {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 17px 18px;
+  }
+  .angaadi-shop-card-body h2 {
+    margin: 0 0 4px;
+    font-size: clamp(18px, 2vw, 26px);
+    line-height: 1.18;
+  }
+  .angaadi-shop-card-body p { font-size: 12px; }
+  .angaadi-shop-card-body > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .angaadi-shop-card:hover .angaadi-shop-card-body > span { text-decoration: underline; }
+  .angaadi-directory-footer {
+    margin-top: 24px;
+    padding-top: 25px;
+    padding-bottom: 28px;
+    background: var(--directory-primary);
+    color: white;
+    font-size: 12px;
+  }
+
+  .angaadi-storefront {
+    --angaadi-accent: var(--shop-accent, #234b39);
+    --angaadi-surface: var(--shop-surface, #e8eddf);
+  }
+  .angaadi-storefront .b-announcement,
+  .angaadi-storefront .angaadi-directory-link {
+    background: var(--angaadi-surface);
+    color: var(--angaadi-accent);
+  }
+  .angaadi-storefront .b-footer {
+    --footer-text: color-mix(in srgb, white 90%, var(--angaadi-accent));
+    background: var(--angaadi-accent);
+    color: var(--footer-text);
+  }
+  .angaadi-storefront .b-footer-grid p,
+  .angaadi-storefront .b-footer-grid a:not(.b-footer-logo),
+  .angaadi-storefront .b-footer-grid .b-help-label,
+  .angaadi-storefront .b-footer-bottom > a { color: var(--footer-text); }
+  .angaadi-storefront .b-footer-bottom { border-color: #ffffff4d; }
+  .angaadi-storefront .b-footer-logo img {
+    padding: 8px;
+    background: var(--angaadi-surface);
+  }
+  .angaadi-storefront .b-footer a:focus-visible { outline-color: white; }
+  .angaadi-storefront .b-brand > span,
+  .angaadi-storefront .b-detail-price strong,
+  .angaadi-storefront .sf-hero h1 em,
+  .angaadi-storefront .b-nav a[aria-current="page"] { color: var(--angaadi-accent); }
+  .angaadi-storefront .sf-hero {
+    background: color-mix(in srgb, var(--angaadi-surface) 55%, #fcfaf6);
+  }
+  .angaadi-storefront .sf-hero-primary,
+  .angaadi-storefront .b-detail-sizes > button.selected,
+  .angaadi-storefront .b-btn-red {
+    background: var(--angaadi-accent);
+    border-color: var(--angaadi-accent);
+    color: white;
+  }
+  .angaadi-storefront .sf-hero-primary:hover,
+  .angaadi-storefront .b-btn-red:hover {
+    background: color-mix(in srgb, var(--angaadi-accent) 86%, black);
+    border-color: transparent;
+  }
+  .angaadi-storefront .b-header-inner { gap: 16px; }
+  .angaadi-storefront .b-nav,
+  .angaadi-storefront .b-header-actions { gap: clamp(10px, 1.3vw, 18px); }
+  .angaadi-storefront .b-brand { flex-shrink: 1; min-width: 0; }
+  .angaadi-storefront .b-brand img { flex: none; }
+  .angaadi-storefront .b-brand > span { line-height: 1.15; }
+  .angaadi-storefront .b-detail-selectors { scroll-margin-top: 110px; }
+  .angaadi-storefront .b-header-actions > .b-whatsapp-pill { display: none; }
+  .angaadi-directory-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 22px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .angaadi-directory-link:hover { text-decoration: underline; }
+  .angaadi-purchase-selection { display: none; }
+  .angaadi-purchase .b-detail-add { box-shadow: none; }
+
+  .angaadi-checkout .b-delivery-panel,
+  .angaadi-checkout .b-order-panel { border: 1px solid #e4e5df; }
+  .angaadi-checkout .b-order-item-bottom { justify-content: flex-end; }
+  .angaadi-checkout .b-order-item-content p { overflow-wrap: anywhere; }
+  .angaadi-order-total {
+    border-radius: 10px;
+    margin-top: 20px;
+    padding: 14px;
+    color: var(--angaadi-accent);
+    background: var(--angaadi-surface);
+  }
+  .angaadi-order-total > div {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 17px;
+  }
+  .angaadi-order-total p { font-size: 12px; margin-top: 4px; }
+  .angaadi-checkout .b-order-submit { font-size: 13px; }
+  .angaadi-checkout .b-prepared { background: var(--angaadi-surface); }
+  .angaadi-checkout .b-prepared h3 { font-size: 18px; margin-bottom: 8px; }
+  .angaadi-checkout .b-prepared p { font-size: 12px; }
+  .angaadi-order-message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+    font-size: 12px;
+    background: white;
+    border: 1px solid #e4e5df;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0 2px;
+  }
+
+  @media (max-width: 980px) {
+    .angaadi-shop-card-body { align-items: flex-start; flex-direction: column; }
+  }
+  @media (max-width: 700px) {
+    .angaadi-directory-header > div { min-height: 63px; }
+    .angaadi-directory-brand { font-size: 23px; }
+    .angaadi-directory-brand img { width: 38px; height: 38px; }
+    .angaadi-directory-intro { display: block; }
+    .angaadi-directory-intro h1 { max-width: none; font-size: clamp(38px, 8.5vw, 56px); }
+    .angaadi-directory-intro p { margin-top: 10px; padding-bottom: 0; }
+    .angaadi-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .angaadi-shop-photo { aspect-ratio: 1.28; }
+    .angaadi-shop-card-body { padding: 11px; }
+    .angaadi-storefront .b-header-inner { gap: 8px; }
+    .angaadi-storefront .b-header-actions { flex-shrink: 0; gap: 9px; }
+    .angaadi-storefront .b-header-search { display: none; }
+    .angaadi-storefront .b-brand img { width: 35px; height: 35px; }
+    .angaadi-storefront .b-brand > span { font-size: 16px; letter-spacing: -.025em; }
+    .angaadi-directory-link { padding: 0 8px; font-size: 11px; }
+    .angaadi-storefront:has(.angaadi-purchase) { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+    .angaadi-purchase {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 55;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 5px 12px;
+      background: #fffefb;
+      border-top: 1px solid #e1e5dc;
+      box-shadow: 0 -6px 22px #25392d12;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+    .angaadi-purchase-selection { display: grid; min-width: 0; }
+    .angaadi-purchase-selection strong { font-size: 17px; color: var(--angaadi-accent); }
+    .angaadi-purchase-selection span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    .angaadi-purchase .b-detail-add { min-height: 44px; width: auto; padding: 8px 12px; font-size: 13px; }
+    .angaadi-purchase .angaadi-button-price { display: none; }
+    .angaadi-purchase .b-added-status,
+    .angaadi-purchase .error { grid-column: 1 / -1; }
+    .angaadi-purchase .b-added-status { text-align: right; min-height: 0; }
+    .angaadi-purchase .b-added-status:empty { display: none; }
+    .angaadi-purchase .b-added-status:has(a) { padding: 0; }
+    .angaadi-purchase .b-added-status a { display: inline-flex; padding: 4px 0; }
+    .angaadi-purchase .error { font-size: 12px; }
+  }
+  @media (max-width: 350px) {
+    .angaadi-shop-grid { grid-template-columns: 1fr; }
+    .angaadi-shop-photo { aspect-ratio: 1.75; }
+    .angaadi-shop-card-body { align-items: flex-end; flex-direction: row; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .angaadi-shop-card { transition: none; }
+  }
+}

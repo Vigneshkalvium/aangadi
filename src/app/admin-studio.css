@@ -1,5 +1,6 @@
 @layer components {
   .studio-shell {
+    --studio-primary: #005b63;
     font-family: "Plus Jakarta Sans", sans-serif;
     display: grid;
     grid-template-columns: 248px minmax(0, 1fr);
@@ -89,7 +90,7 @@
     color: #6a7b74;
   }
   .studio-sidebar nav > a.active {
-    background: #005b63;
+    background: var(--studio-primary);
     color: white;
     box-shadow: 0 4px 12px #005b6315;
   }
@@ -188,7 +189,7 @@
     width: 32px;
     height: 32px;
     font-size: 10px;
-    background: #005b63;
+    background: var(--studio-primary);
     color: white;
   }
   .studio-menu {
@@ -265,11 +266,11 @@
     justify-content: space-between;
     gap: 20px;
     padding: 18px 40px;
-    border-top: 1px solid #e6eae6;
-    background: #fffefc;
+    background: var(--studio-primary);
     font-size: 8px;
-    color: #92a096;
+    color: white;
   }
+  .studio-bottom a:focus-visible { outline-color: white; }
   .studio-list-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -9,7 +9,12 @@ import { LoginForm } from "@/components/admin/login-form";
 import { displayCatalogue, logo } from "@/lib/angaadi/shefits-content";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: { absolute: "Store Studio | Angaadi" }, icons: logo, robots: { index: false, follow: false } };
+export const metadata = {
+  title: { absolute: "Store Studio | Angaadi" },
+  description: "Manage your Angaadi demo storefront.",
+  icons: { icon: logo, apple: logo },
+  robots: { index: false, follow: false },
+};
 
 type Props = {
   params: Promise<{ shop: string; section?: string[] }>;

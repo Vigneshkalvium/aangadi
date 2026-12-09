@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
 import { getDemoCatalogue } from "@/lib/angaadi/catalogue";
 import { categoryUrl, demoSettings, displayCatalogue, heroContent, productUrl, shopUrl } from "@/lib/angaadi/shefits-content";
 import { Hero } from "@/components/store/hero";
@@ -9,15 +8,6 @@ import { BoutiqueStory } from "@/components/store/boutique-story";
 type Props = { params: Promise<{ shop: string }> };
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const catalogue = await getDemoCatalogue((await params).shop);
-  return catalogue ? {
-    title: { absolute: `${catalogue.shop.name} | Angaadi Demo` },
-    description: catalogue.shop.description,
-    icons: "/angaadi/icon.png",
-  } : {};
-}
-
 export default async function DemoHome({ params }: Props) {
   const catalogue = await getDemoCatalogue((await params).shop);
   if (!catalogue) notFound();
@@ -25,7 +15,7 @@ export default async function DemoHome({ params }: Props) {
   const collection = home + "/shop";
   const { categories, products } = displayCatalogue(catalogue);
   const links = categories.map(category => ({ name: category.name, href: categoryUrl(home, category.slug), image: category.image }));
-  const actions = [...links, { name: "Shop All", href: collection }, { name: "All Demos", href: "/angaadi" }];
+  const actions = [...links, { name: "Shop All", href: collection }];
   return <>
     <Hero whatsapp="" content={heroContent(catalogue.shop, home, collection, actions)} />
     <HomeCollections categories={categories} products={products} shopHref={collection} categoryHref={slug => categoryUrl(home, slug)}

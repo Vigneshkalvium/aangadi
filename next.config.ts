@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
-  devIndicators: process.env.ANGAADI_HOME === "true" ? false : undefined,
+  ...(process.env.ANGAADI_STANDALONE === "1" ? { output: "standalone" } : {}),
+  devIndicators: false,
   images: {
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL ? [{
       protocol: "https",
@@ -10,9 +11,10 @@ const config: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: process.env.ANGAADI_HOME === "true"
-        ? [{ source: "/", destination: "/angaadi" }]
-        : [],
+      beforeFiles: [
+        { source: "/", destination: "/angaadi" },
+        { source: "/angadi", destination: "/angaadi" },
+      ],
     };
   },
   async headers() {

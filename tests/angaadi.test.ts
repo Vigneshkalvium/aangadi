@@ -3,6 +3,7 @@ import test from "node:test";
 import { categorySchema, productSchema } from "../src/lib/angaadi/model";
 import { prepareOrder } from "../src/lib/angaadi/order";
 import { demoCatalogues } from "../src/lib/angaadi/seed";
+import { demoShopBrand } from "../src/lib/angaadi/shefits-content";
 
 test("all six demo catalogues use valid products and shop-specific categories", () => {
   assert.equal(new Set(demoCatalogues.map(item => item.shop.slug)).size, 6);
@@ -12,6 +13,14 @@ test("all six demo catalogues use valid products and shop-specific categories", 
       assert.ok(categories.has(productSchema.parse(product).categoryId));
     }
   }
+});
+
+test("existing women’s wear catalogues use the Angaadi storefront name", () => {
+  const womensWear = demoCatalogues.find(({ shop }) => shop.slug === "womens-wear")!.shop;
+  const toys = demoCatalogues.find(({ shop }) => shop.slug === "toys")!.shop;
+  assert.equal(womensWear.name, "Women’s Wear");
+  assert.deepEqual(demoShopBrand({ ...womensWear, name: "SheFits Fashion" }), womensWear);
+  assert.equal(demoShopBrand(toys), toys);
 });
 
 test("bakery order includes custom selections and recomputes the selected weight price", () => {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { CatalogImage as Image } from "@/components/ui/catalog-image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ShoppingBag,
   Check,
@@ -28,7 +28,10 @@ export function ProductDetail({ product: p, demo, home = "" }: { product: Produc
       ? [[option.id, option.choices[0].value]] : []) ?? [],
   ));
   const [selectionMessage, setSelectionMessage] = useState("");
+  const selectors = useRef<HTMLDivElement>(null);
   const price = demo ? unitPrice(demo, selections) : p.price;
+  const selectedOptions = demo?.options.flatMap(({ id, label }) => selections[id]?.trim()
+    ? [`${label}: ${selections[id]}`] : []).join(" · ");
   const colors = [...new Set(p.variants.map((v) => v.color))];
   const [color, setColor] = useState(colors[0]);
   const [size, setSize] = useState("");
@@ -39,6 +42,40 @@ export function ProductDetail({ product: p, demo, home = "" }: { product: Produc
   const variant = p.variants.find((v) => v.size === size && v.color === color);
   const add = useCart((s) => s.add);
   const sizes = [...new Set(p.variants.map((v) => v.size))];
+
+  function changeQuantity(next: number) {
+    setQuantity(next);
+    if (demo) {
+      setAdded(false);
+      setSelectionMessage("");
+    }
+  }
+
+  function addSelection() {
+    if (demo && demoCart) {
+      const line = { id: demo.id, quantity, selections, expectedUnitPrice: price };
+      const invalidSelection = selectionError(demo, selections, shopToday());
+      const issue = invalidSelection ?? choiceStockError(demo, selections, [...demoCart.lines, line]);
+      setSelectionMessage(issue ?? "");
+      if (invalidSelection) selectors.current?.scrollIntoView({ block: "start" });
+      if (!issue) setAdded(demoCart.add(line));
+      return;
+    }
+    if (variant) {
+      add({
+        productId: p.id,
+        variantId: variant.id,
+        name: p.name,
+        image: p.images[0],
+        size: variant.size,
+        color: variant.color,
+        price: p.price,
+        quantity,
+      }, variant.stock);
+      setAdded(true);
+    }
+  }
+
   return (
     <div className="b-detail-grid">
       <div>
@@ -105,7 +142,7 @@ export function ProductDetail({ product: p, demo, home = "" }: { product: Produc
           )}
         </div>
         <p className="b-product-description">{p.description}</p>
-        <div className="b-detail-selectors">
+        <div className="b-detail-selectors" ref={selectors}>
           {demo ? <DemoProductOptions product={demo} selections={selections} choose={(id, value) => {
             setSelections(current => ({ ...current, [id]: value }));
             setAdded(false);
@@ -180,7 +217,7 @@ export function ProductDetail({ product: p, demo, home = "" }: { product: Produc
           <div>
             <button
               aria-label="Decrease quantity"
-              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              onClick={() => changeQuantity(Math.max(1, quantity - 1))}
             >
               <Minus size={14} />
             </button>
@@ -188,53 +225,32 @@ export function ProductDetail({ product: p, demo, home = "" }: { product: Produc
             <button
               aria-label="Increase quantity"
               disabled={quantity >= Math.min(99, demo?.stock ?? variant?.stock ?? 0)}
-              onClick={() => setQuantity(quantity + 1)}
+              onClick={() => changeQuantity(quantity + 1)}
             >
               <Plus size={14} />
             </button>
           </div>
           <small>Item Code: {demo ? "A-" : "SF-"}{p.id.slice(-8).toUpperCase()}</small>
         </div>
-        <button
-          className="b-btn b-btn-red b-detail-add"
-          disabled={demo ? !demo.stock : !variant?.stock}
-          onClick={() => {
-            if (demo && demoCart) {
-              const line = { id: demo.id, quantity, selections, expectedUnitPrice: price };
-              const issue = selectionError(demo, selections, shopToday())
-                ?? choiceStockError(demo, selections, [...demoCart.lines, line]);
-              setSelectionMessage(issue ?? "");
-              if (!issue) setAdded(demoCart.add(line));
-              return;
-            }
-            if (variant) {
-              add(
-                {
-                  productId: p.id,
-                  variantId: variant.id,
-                  name: p.name,
-                  image: p.images[0],
-                  size: variant.size,
-                  color: variant.color,
-                  price: p.price,
-                  quantity,
-                },
-                variant.stock,
-              );
-              setAdded(true);
-            }
-          }}
-        >
-          {added ? <Check size={18} /> : <ShoppingBag size={18} />}{" "}
-          {added ? "Added to Cart" : "Add to Cart"} •{" "}
-          {money(price * quantity)}
-        </button>
-        <div role="status" className="b-added-status">
-          {added && (
-            <Link href={home + "/cart"}>Your selection is in your bag. View cart →</Link>
-          )}
+        <div className={demo ? "angaadi-purchase" : undefined}>
+          {demo && <div className="angaadi-purchase-selection">
+            <strong>{money(price * quantity)}</strong>
+            <span>{selectedOptions || (demo.options.length ? "Choose your options" : `Quantity ${quantity}`)}</span>
+          </div>}
+          <button
+            className="b-btn b-btn-red b-detail-add"
+            disabled={demo ? !demo.stock : !variant?.stock}
+            onClick={addSelection}
+          >
+            {added ? <Check size={18} /> : <ShoppingBag size={18} />}{" "}
+            {demo ? (added ? "Added to bag" : "Add to bag") : (added ? "Added to Cart" : "Add to Cart")}
+            <span className={demo ? "angaadi-button-price" : undefined}> • {money(price * quantity)}</span>
+          </button>
+          <div role="status" className="b-added-status">
+            {added && <Link href={home + "/cart"}>{demo ? "View bag →" : "Your selection is in your bag. View cart →"}</Link>}
+          </div>
+          {demo && (selectionMessage || demoCart?.error) && <p className="error" role="alert">{selectionMessage || demoCart?.error}</p>}
         </div>
-        {demo && (selectionMessage || demoCart?.error) && <p className="error" role="alert">{selectionMessage || demoCart?.error}</p>}
         <Link href={(home || "/") + "#assistance"} className="b-detail-chat">
           <span>
             <MessageSquare size={20} />

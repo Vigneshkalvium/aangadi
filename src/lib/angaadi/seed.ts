@@ -1,4 +1,5 @@
 import type { Catalogue, Option, Product, ShopInfo } from "./model";
+import { womensWearName } from "./shefits-content";
 
 function choice(id: string, label: string, values: string[], supplements: number[] = []): Option {
   return { id, label, kind: "select", required: true, choices: values.map((value, index) => ({
@@ -68,7 +69,7 @@ export const demoCatalogues: Catalogue[] = [
     product("blue-linen", "linen", "Sky Linen Shirt", "A short-sleeved linen shirt with a clean hem and breathable weave.", "Linen · short sleeves", 1399, [size, fit, choice("colour", "Colour", ["Sky blue"])]),
   ]),
   shop({
-    slug: "womens-wear", name: "SheFits Fashion", industry: "Women’s clothing", headline: "Everyday fashion, effortlessly.",
+    slug: "womens-wear", name: womensWearName, industry: "Women’s clothing", headline: "Everyday fashion, effortlessly.",
     description: "Easy cotton kurtas and embroidered sets for days that take you everywhere.", accent: "#613658", surface: "#efe3eb",
   }, [{ id: "kurtas", name: "Kurtas" }, { id: "sets", name: "Co-ord sets" }], [
     product("plum-kurta", "kurtas", "Plum Block-Print Kurta", "A light cotton kurta with a printed pattern and an easy straight cut.", "Printed cotton", 1099, [size, choice("colour", "Colour", ["Plum"])]),

@@ -30,6 +30,8 @@ firebase-data/
 *-debug.log
 .netlify/
 .wrangler/
+.dev.vars*
+.cloudflare-secrets.*
 .supabase/
 supabase/.temp/
 coverage/

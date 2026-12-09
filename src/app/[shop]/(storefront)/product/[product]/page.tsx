@@ -9,7 +9,7 @@ type Props = { params: Promise<{ shop: string; product: string }> };
 export async function generateMetadata({ params }: Props) {
   const { shop, product } = await params;
   const item = (await getDemoCatalogue(shop))?.products.find(entry => entry.id === product);
-  return { title: { absolute: item?.name ?? "Product not found" }, icons: "/angaadi/icon.png" };
+  return { title: { absolute: item?.name ?? "Product not found" } };
 }
 export default async function Page({ params }: Props) {
   const { shop, product } = await params;

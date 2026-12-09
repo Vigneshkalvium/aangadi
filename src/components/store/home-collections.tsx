@@ -12,10 +12,9 @@ type Props = {
   productHref?: (slug: string) => string;
   storeName?: string;
   demo?: boolean;
-  directory?: boolean;
 };
 
-export function HomeCollections({ categories: orderedCategories, products, shopHref = "/shop", categoryHref, productHref, storeName = "SheFits", demo, directory }: Props) {
+export function HomeCollections({ categories: orderedCategories, products, shopHref = "/shop", categoryHref, productHref, storeName = "SheFits", demo }: Props) {
   return <>
       <section className="b-category-section" id="collections">
         <div className="b-container">
@@ -54,7 +53,7 @@ export function HomeCollections({ categories: orderedCategories, products, shopH
                 <div>
                   <h3>{c.name}</h3>
                   <p>
-                    {directory ? "Open storefront" : `${products.filter(p => p.categoryId === c.id).length} in this collection`}
+                    {products.filter(p => p.categoryId === c.id).length} in this collection
                   </p>
                   <span className="b-category-arrow">
                     <ArrowRight size={16} />

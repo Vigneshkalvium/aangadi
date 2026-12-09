@@ -2,6 +2,7 @@ import "server-only";
 import { storeDetails } from "./store-details";
 import { isDemoMode, sampleProducts, sampleCategories } from "./sample-catalog";
 import { unstable_cache } from "next/cache";
+import { connection } from "next/server";
 import { configured } from "./supabase/server";
 import { rows, readSettings } from "./supabase/records";
 import { productSchema, categorySchema } from "./validation";
@@ -18,7 +19,7 @@ export const defaultSettings: Settings = {
   announcement: "Everyday essentials. A little more comfort.",
   instagram: "",
 };
-export const getCatalog = unstable_cache(
+const readCatalog = unstable_cache(
   async () => {
     if (!configured())
       return {
@@ -53,3 +54,9 @@ export const getCatalog = unstable_cache(
   ["supabase-catalog-v1"],
   { revalidate: 300, tags: ["catalog"] },
 );
+
+export async function getCatalog() {
+  // The Supabase server key is injected when the container starts.
+  await connection();
+  return readCatalog();
+}

@@ -1,47 +1,62 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/store/header";
-import { Hero } from "@/components/store/hero";
-import { HomeCollections } from "@/components/store/home-collections";
-import { BoutiqueStory } from "@/components/store/boutique-story";
-import { StoreFooter } from "@/components/store/store-footer";
-import { getDemoCatalogue, getDemoShops } from "@/lib/angaadi/catalogue";
-import { demoSettings, displayCatalogue, heroContent, logo, shopUrl } from "@/lib/angaadi/shefits-content";
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { CatalogImage } from "@/components/ui/catalog-image";
+import { getDemoShops } from "@/lib/angaadi/catalogue";
+import { logo, shopUrl } from "@/lib/angaadi/shefits-content";
 
 export const metadata: Metadata = {
   title: { absolute: "Angaadi | Storefront demos by BasicBuilds" },
   description: "Browse six demo shops and try ordering on WhatsApp.",
-  icons: logo,
+  icons: { icon: logo, apple: logo },
 };
 export const dynamic = "force-dynamic";
 
 export default async function Showcase() {
   const shops = await getDemoShops();
-  const catalogues = (await Promise.all(shops.map(shop => getDemoCatalogue(shop.slug)))).filter(catalogue => catalogue !== null);
-  const settings = demoSettings("அங்காடி Angaadi", "Six demo shops by BasicBuilds. Explore what your customers would see.");
-  const categories = shops.map(shop => ({ id: shop.slug, slug: shop.slug, name: shop.industry, image: shop.hero, active: true }));
-  const products = catalogues.flatMap(catalogue => displayCatalogue(catalogue).products.slice(0, 1)
-    .map(product => ({ ...product, id: catalogue.shop.slug, slug: catalogue.shop.slug, categoryId: catalogue.shop.slug })));
-  const links = shops.map(shop => ({ name: shop.industry, href: shopUrl(shop.slug), image: shop.hero }));
-  const home = "/angaadi";
-  const collection = home + "#collections";
-  const firstShop = shops[0] ? shopUrl(shops[0].slug) : collection;
-  const content = heroContent({
-    name: "Angaadi", industry: "BasicBuilds storefront demos", headline: "Your shop. One link.",
-    description: "Give customers one place to browse, choose their options, and put together a WhatsApp order.",
-    hero: shops[0]?.hero ?? logo,
-  }, home, collection, links);
-  settings.announcement = "Angaadi by BasicBuilds • Explore Six Demo Stores • Try WhatsApp Ordering";
-  return <div className="boutique">
-    <Header name={settings.storeName} logo={logo} whatsapp="" announcement={settings.announcement}
-      routes={{ home, shop: collection, cart: firstShop + "/cart", admin: firstShop + "/admin",
-        nav: [["Home", home], ...links.slice(0, 2).map(link => [link.name, link.href] as [string, string]), ["All Demos", collection]] }} />
-    <main id="main" className="b-main">
-      <Hero whatsapp="" content={content} />
-      <HomeCollections categories={categories} products={products} shopHref={collection}
-        categoryHref={shopUrl} productHref={shopUrl} storeName="Angaadi" demo directory />
-      <BoutiqueStory settings={settings} demo={{ shop: collection, industry: "Angaadi demo", image: shops[2]?.hero ?? logo }} />
+
+  return <div className="boutique angaadi-directory">
+    <header className="angaadi-directory-header">
+      <div className="b-container">
+        <Link href="/" className="angaadi-directory-brand">
+          <Image src={logo} alt="" width={44} height={44} preload />
+          Angaadi
+        </Link>
+        {shops.length > 0 && <a href="#demo-shops" className="angaadi-directory-jump">
+          Browse shops <ArrowDown size={16} aria-hidden="true" />
+        </a>}
+      </div>
+    </header>
+    <main id="main" className="b-container">
+      <section className="angaadi-directory-intro" aria-labelledby="directory-title">
+        <h1 id="directory-title">Explore six demo shops<span>.</span></h1>
+        <p>Browse a sample catalogue, choose your product options, and preview a WhatsApp order.</p>
+      </section>
+      <section id="demo-shops" aria-label="Demo shops">
+        {shops.length ? <ul className="angaadi-shop-grid">
+          {shops.map(shop => <li key={shop.slug}>
+            <Link href={shopUrl(shop.slug)} className="angaadi-shop-card"
+              aria-labelledby={shop.slug + "-label"}
+              style={{ "--shop-accent": shop.accent, "--shop-surface": shop.surface } as CSSProperties}>
+              <div className="angaadi-shop-photo">
+                <CatalogImage src={shop.hero} alt="" fill sizes="(max-width: 350px) 100vw, (max-width: 700px) 50vw, (max-width: 1280px) 33vw, 402px" />
+              </div>
+              <div className="angaadi-shop-card-body">
+                <div>
+                  <h2 id={shop.slug + "-label"}>{shop.industry}</h2>
+                  <p>{shop.name}</p>
+                </div>
+                <span aria-hidden="true">Open shop <ArrowUpRight size={15} /></span>
+              </div>
+            </Link>
+          </li>)}
+        </ul> : <p className="angaadi-directory-empty">The demo shops are currently unavailable.</p>}
+      </section>
     </main>
-    <StoreFooter settings={settings} home={home} logo={logo} checkout={collection} collections={links.map(link => [link.name, link.href])} />
-    <div className="b-demo-label">Sample catalogue · Preview only</div>
+    <footer className="angaadi-directory-footer">
+      <div className="b-container">Angaadi by BasicBuilds</div>
+    </footer>
   </div>;
 }

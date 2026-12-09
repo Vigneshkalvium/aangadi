@@ -25,7 +25,7 @@ export function Header({
   logo: string;
   whatsapp: string;
   announcement: string;
-  routes?: { home: string; shop: string; cart: string; admin: string; nav: [string, string][] };
+  routes?: { home: string; shop: string; cart: string; admin: string; nav: [string, string][]; directory?: string };
 }) {
   const legacyItems = useCart((s) => s.items);
   const demoCart = useDemoCart();
@@ -74,7 +74,7 @@ export function Header({
           ))}
         </nav>
         <div className="b-header-actions">
-          <Link href={routes?.shop ?? "/shop"} aria-label="Search products">
+          <Link className="b-header-search" href={routes?.shop ?? "/shop"} aria-label="Search products">
             <Search size={20} />
           </Link>
           {whatsapp ? (
@@ -93,6 +93,9 @@ export function Header({
               <span>WhatsApp</span>
             </Link>
           )}
+          {routes?.directory && <Link className="angaadi-directory-link" href={routes.directory}>
+            All demo shops
+          </Link>}
           <Link href={routes?.cart ?? "/cart"} className="b-bag" aria-label="Shopping cart">
             <ShoppingBag size={23} />
             <span>

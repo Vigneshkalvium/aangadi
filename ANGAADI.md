@@ -5,8 +5,8 @@ existing SheFits storefront components and styles for the home, catalogue,
 product detail, shopping bag, and checkout. The shop slug supplies the
 catalogue, photos, and order options. Each shop admin also uses the SheFits
 Store Studio sign-in, navigation, and overview. Reset demo is available on
-the overview and settings pages. The showcase is at
-`/angaadi`. Set `ANGAADI_HOME=true` to serve it at the host root as well.
+the overview and settings pages. The same showcase is available at `/`,
+`/angaadi`, and `/angadi`.
 
 | Shop | Storefront | Admin |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ admin edits, uploads, and resets locally, run this loopback development preview.
 ```sh
 export ANGAADI_LOCAL_PASSWORD="$(openssl rand -hex 24)"
 printf 'Local demo password %s\n' "$ANGAADI_LOCAL_PASSWORD"
-ANGAADI_HOME=true ANGAADI_LOCAL_DEMO=true npm run dev:local
+ANGAADI_LOCAL_DEMO=true npm run dev:local
 ```
 
 Use the password printed by your terminal. You can also set a password of at
@@ -71,17 +71,43 @@ Open in WhatsApp action.
 
 ## Deploy to demo.basicbuilds.in
 
-Deploy the app to a Next.js host with server support, such as the existing
-SheFits hosting setup if appropriate. Set the dedicated Supabase variables above,
-`ANGAADI_HOME=true` and `NEXT_PUBLIC_SITE_URL=https://demo.basicbuilds.in`. Leave
-local demo variables unset. Before public deployment, resolve any framework
-advisories and verify the production configuration against the demo project.
+Use Cloudflare Containers on a Workers Paid account. The Worker forwards
+traffic to the standalone Next.js server, which runs the existing Node.js
+admin proxy and native `sharp` image validation. Run these steps from the
+repository root with Node.js 24 and a running Docker engine.
 
-Add `demo.basicbuilds.in` as a custom domain on the new deployment. Copy the
-DNS record type and target from the hosting provider into the DNS zone for
-`basicbuilds.in`. Wait for the host to verify the domain and issue TLS. Test
-`https://demo.basicbuilds.in/`, `/toys`, `/bakery` and `/toys/admin`. The
-existing company site keeps its existing DNS records.
+1. Run `npm ci` and provision the dedicated Supabase project using the steps
+   above. In `wrangler.jsonc`, fill in the public Supabase URL and
+   publishable key under `images.base.build_vars`. Set the bucket name if it differs from
+   `catalog`. Set `NEXT_PUBLIC_SITE_URL` there before building if your
+   intended public domain differs from `https://demo.basicbuilds.in`.
+2. Create a private `.cloudflare-secrets.json` file with a
+   `SUPABASE_SECRET_KEY` property containing the dedicated demo project's
+   server key. This file is ignored by Git and excluded from the Docker
+   build. Add `ANGAADI_DEMO_WHATSAPP` to the same file if the demos should show
+   an Open in WhatsApp action. `STORE_WHATSAPP_NUMBER` is an optional fallback
+   for the legacy SheFits checkout.
+3. To preview in Cloudflare's local runtime, enter those same values in the
+   ignored `.dev.vars` file as `KEY=value` lines and run
+   `npm run cloudflare:preview`.
+4. Check the target account, then deploy with the secrets in the first
+   Worker version.
+
+   ```sh
+   npx wrangler login
+   npx wrangler whoami
+   npm run cloudflare:deploy -- --secrets-file .cloudflare-secrets.json
+   ```
+
+5. Open the `workers.dev` URL printed by Wrangler. Check `/`, `/toys`,
+   `/bakery` and `/toys/admin`. Sign in with the seeded shop owner, upload a
+   product photo and prepare a storefront order. Allow time for Cloudflare
+   to provision the container after its first deployment.
+6. If `basicbuilds.in` is an active zone in the same Cloudflare account, open
+   the Angaadi Worker and add `demo.basicbuilds.in` under **Settings →
+   Domains & Routes → Add → Custom Domain**. Cloudflare creates the DNS record
+   and TLS certificate for that hostname. Repeat the storefront, admin and
+   checkout checks on the custom domain.
 
 ## Checks
 
